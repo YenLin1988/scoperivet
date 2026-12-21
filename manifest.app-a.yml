@@ -1,0 +1,111 @@
+# ScopeRivet — App A Manifest (Atlassian Marketplace Listing Submission)
+# Isolated App ID for Marketplace review ticket (Submitted for Listing).
+# Architecture: 100% Free · Runs on Atlassian · Deterministic local rules · Zero external egress
+
+app:
+  id: ari:cloud:ecosystem::app/60113c5e-3852-4f4d-9ac0-b68e96638abb
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: scrivet
+    description: Deterministic Jira spec readiness audits and scope drift signals with zero external egress.
+    keywords:
+      - jira
+      - spec readiness
+      - scope drift
+      - acceptance criteria
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - storage:app
+
+modules:
+  jira:issuePanel:
+    - key: scoperivet-issue-panel
+      resource: main-panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: ScopeRivet
+      icon: https://yenlin1988.github.io/scoperivet/assets/scoperivet-icon.png
+
+  rovo:agent:
+    - key: scoperivet-rovo-agent
+      name: ScopeRivet
+      description: >-
+        Deterministic Jira spec readiness auditor and scope drift guard. Audits
+        sprint backlogs for missing edge cases, error states, and
+        Given-When-Then acceptance criteria without external network calls.
+      prompt: >-
+        You are ScopeRivet, an Atlassian-native spec readiness assistant. Always
+        rely on the deterministic actions provided by ScopeRivet to evaluate
+        Jira issues, draft Given-When-Then acceptance criteria for human review,
+        and report scope drift. Never block Jira workflow transitions and never
+        claim external services are used.
+      conversationStarters:
+        - Audit the current sprint backlog for spec readiness risks
+        - Check which issues in this sprint have Scope Drift
+        - Draft Given-When-Then acceptance criteria for an unclear Jira ticket
+      actions:
+        - get-issue-spec-contract
+        - flag-scope-drift
+
+  action:
+    - key: get-issue-spec-contract
+      name: Get Issue Spec Contract
+      function: mcp-get-spec-contract
+      actionVerb: GET
+      description: >-
+        Returns a deterministic, token-budgeted (<= 1,500 tokens) spec readiness
+        audit, 3-gap checklist, Given-When-Then criteria, and scope drift status
+        for a Jira issue key.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target Jira issue key, e.g. PROJ-101.
+
+    - key: flag-scope-drift
+      name: Flag Scope Drift
+      function: mcp-flag-scope-drift
+      actionVerb: CREATE
+      description: >-
+        Compares the current Jira issue description against its locked Sprint
+        Baseline in Forge Storage and optionally posts a standardized Scope
+        Drift warning comment.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target Jira issue key, e.g. PROJ-101.
+        postComment:
+          title: Post Jira Comment
+          type: boolean
+          required: false
+          description: Set true to post a Scope Drift warning comment on the issue.
+
+  rovo:mcp:
+    - key: scoperivet-mcp
+      name: ScopeRivet Spec Contract MCP
+      tools:
+        - get-issue-spec-contract
+        - flag-scope-drift
+
+  function:
+    - key: panel-resolver
+      handler: index.handler
+    - key: mcp-get-spec-contract
+      handler: index.getIssueSpecContract
+    - key: mcp-flag-scope-drift
+      handler: index.flagScopeDrift
+
+resources:
+  - key: main-panel
+    path: src/frontend/ScopeRivetPanel.tsx

@@ -1,0 +1,31 @@
+{
+  "name": "scoperivet",
+  "version": "1.0.0",
+  "description": "ScopeRivet — Jira Spec Readiness & Scope Drift Guard (100% Free, Runs on Atlassian, Zero External Egress)",
+  "private": true,
+  "type": "module",
+  "author": "Yen-Che Lin <novacraftlabs.tw@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --import ./tests/ts-resolve.mjs --test tests/engine.test.ts tests/gate2.test.ts tests/writeback.test.ts",
+    "typecheck": "tsc --noEmit",
+    "audit:zero-egress": "bash scripts/verify_zero_egress.sh",
+    "use:app-a": "cp manifest.app-a.yml manifest.yml",
+    "use:app-b": "cp manifest.app-b.yml manifest.yml"
+  },
+  "dependencies": {
+    "@forge/api": "^6.1.0",
+    "@forge/bridge": "^5.4.0",
+    "@forge/react": "^10.10.0",
+    "@forge/resolver": "^1.7.0",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.12",
+    "typescript": "^5.7.2"
+  }
+}
